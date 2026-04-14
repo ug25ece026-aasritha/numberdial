@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency Dialer</title>
+
+<style>
+body {
+    font-family: Arial;
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Phone container */
+.phone {
+    width: 320px;
+    background: #000;
+    color: white;
+    padding: 20px;
+    border-radius: 25px;
+    text-align: center;
+}
+
+/* Display number */
+#display {
+    font-size: 40px;
+    margin-bottom: 200px;
+    letter-spacing: 3px;
+}
+
+/* Keypad */
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.btn {
+    background: #333;
+    padding: 18px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #555;
+}
+
+/* Buttons row */
+.actions {
+    margin-top: 15px;
+}
+
+.call {
+    background: green;
+    padding: 15px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 22px;
+}
+
+.delete {
+    background: red;
+    padding: 12px;
+    border-radius: 50%;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+/* Calling screen */
+.call-screen {
+    display: none;
+}
+
+.calling-text {
+    font-size: 24px;
+    margin: 20px 0;
+}
+
+.timer {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.end-call {
+    background: red;
+    padding: 15px;
+    border-radius: 50%;
+    font-size: 22px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+    <!-- Dial Screen -->
+    <div id="dialScreen">
+        <div id="display"></div>
+
+        <div class="keypad">
+            <div class="btn" onclick="addNumber('1')">1</div>
+            <div class="btn" onclick="addNumber('2')">2</div>
+            <div class="btn" onclick="addNumber('3')">3</div>
+            <div class="btn" onclick="addNumber('4')">4</div>
+            <div class="btn" onclick="addNumber('5')">5</div>
+            <div class="btn" onclick="addNumber('6')">6</div>
+            <div class="btn" onclick="addNumber('7')">7</div>
+            <div class="btn" onclick="addNumber('8')">8</div>
+            <div class="btn" onclick="addNumber('9')">9</div>
+            <div class="btn" onclick="addNumber('*')">*</div>
+            <div class="btn" onclick="addNumber('0')">0</div>
+            <div class="btn" onclick="addNumber('#')">#</div>
+        </div>
+
+        <div class="actions">
+            <span class="call" onclick="startCall()">📞</span>
+            <span class="delete" onclick="deleteNumber()">⌫</span>
+        </div>
+    </div>
+
+    <!-- Calling Screen -->
+    <div id="callScreen" class="call-screen">
+        <div class="calling-text">Calling...</div>
+        <div id="callNumber"></div>
+        <div id="timer" class="timer">00:00</div>
+        <div class="end-call" onclick="endCall()">❌</div>
+    </div>
+
+</div>
+
+<script>
+let number = "";
+let seconds = 0;
+let timerInterval;
+
+// Add number
+function addNumber(num) {
+    number += num;
+    document.getElementById("display").innerText = number;
+}
+
+// Delete number
+function deleteNumber() {
+    number = number.slice(0, -1);
+    document.getElementById("display").innerText = number;
+}
+
+// Start call
+function startCall() {
+    if (number === "") {
+        alert("Enter a number");
+        return;
+    }
+
+    document.getElementById("dialScreen").style.display = "none";
+    document.getElementById("callScreen").style.display = "block";
+    document.getElementById("callNumber").innerText = number;
+
+    // Start timer
+    timerInterval = setInterval(() => {
+        seconds++;
+        let min = String(Math.floor(seconds / 60)).padStart(2, '0');
+        let sec = String(seconds % 60).padStart(2, '0');
+        document.getElementById("timer").innerText = min + ":" + sec;
+    }, 1000);
+
+    // Real call (works on mobile)
+    window.location.href = "tel:" + number;
+}
+
+// End call
+function endCall() {
+    clearInterval(timerInterval);
+    seconds = 0;
+    number = "";
+
+    document.getElementById("callScreen").style.display = "none";
+    document.getElementById("dialScreen").style.display = "block";
+    document.getElementById("display").innerText = "";
+    document.getElementById("timer").innerText = "00:00";
+}
+</script>
+
+</body>
+</html>
